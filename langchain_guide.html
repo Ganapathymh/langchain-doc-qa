@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LangChain Doc Q&A — Complete Guide</title>
+<style>
+  :root {
+    --purple: #7C3AED; --purple-lt: #EDE9FE; --purple-dk: #5B21B6;
+    --green: #059669; --green-lt: #ECFDF5;
+    --blue: #2563EB; --blue-lt: #EFF6FF;
+    --orange: #D97706; --orange-lt: #FFFBEB;
+    --red: #DC2626; --red-lt: #FEF2F2;
+    --slate: #475569; --border: #E2E8F0; --bg: #F8FAFC; --white: #fff;
+    --text: #1E293B; --muted: #64748B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--purple); color: white;
+    padding: 22px 32px; display: flex; align-items: center; gap: 14px;
+  }
+  .header h1 { font-size: 1.3rem; font-weight: 700; }
+  .header p  { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+
+  /* ── TAB NAV ── */
+  .tabs {
+    display: flex; gap: 0; border-bottom: 2px solid var(--border);
+    background: var(--white); padding: 0 32px; position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .tab {
+    padding: 14px 22px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+    color: var(--muted); border-bottom: 3px solid transparent;
+    margin-bottom: -2px; white-space: nowrap; transition: all .15s;
+  }
+  .tab.active { color: var(--purple); border-bottom-color: var(--purple); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .panel { display: none; padding: 28px 32px; }
+  .panel.active { display: block; }
+
+  /* ── CONCEPT CARDS ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 8px; font-size: 0.82rem;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .card-title { font-weight: 700; font-size: 0.97rem; }
+  .card-sub { font-size: 0.77rem; color: var(--muted); margin-bottom: 8px; font-family: monospace; }
+  .card-body { font-size: 0.85rem; color: var(--slate); line-height: 1.7; }
+  .card-body b { color: var(--text); }
+  .card-body code {
+    background: var(--purple-lt); color: var(--purple-dk);
+    padding: 1px 6px; border-radius: 4px; font-size: 0.82rem;
+  }
+
+  /* ── INTERVIEW ── */
+  .section-head {
+    font-weight: 700; font-size: 1.05rem; color: var(--purple);
+    margin: 24px 0 12px; border-left: 4px solid var(--purple);
+    padding-left: 12px;
+  }
+  .q-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+  .q-item { background: var(--white); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .q-head {
+    padding: 14px 18px; cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center;
+    font-size: 0.9rem; font-weight: 600; user-select: none;
+  }
+  .q-head:hover { background: var(--purple-lt); }
+  .q-body {
+    display: none; padding: 14px 18px; font-size: 0.86rem;
+    line-height: 1.75; color: var(--slate);
+    border-top: 1px solid var(--border); background: #FAFAFA;
+  }
+  .q-body.open { display: block; }
+  .q-body b { color: var(--text); }
+  .q-body code {
+    background: var(--purple-lt); color: var(--purple-dk);
+    padding: 1px 6px; border-radius: 4px; font-size: 0.82rem;
+  }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; margin-left: 8px; }
+  .tag-easy { background: var(--green-lt); color: var(--green); }
+  .tag-med  { background: var(--orange-lt); color: var(--orange); }
+  .tag-hard { background: var(--red-lt); color: var(--red); }
+  .chevron { transition: transform .2s; font-size: 0.78rem; margin-left: 6px; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ── COMPARE TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th { background: var(--purple); color: white; padding: 12px 16px; text-align: left; }
+  td { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.55; }
+  tr:nth-child(even) td { background: var(--bg); }
+  .highlight td { background: var(--purple-lt) !important; font-weight: 600; }
+
+  /* ── PIPELINE SVG ── */
+  .pipeline-wrap { overflow-x: auto; padding-bottom: 8px; }
+  .pipeline-wrap svg { min-width: 860px; width: 100%; }
+  .phase-label { font-size: 11px; font-weight: 700; fill: #7C3AED; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🦜 LangChain Doc Q&amp;A — Complete Guide</h1>
+    <p>Pipeline flow · 10 concepts · Interview Q&amp;A · Old vs New comparison</p>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="show('pipeline', this)">Pipeline Flow</div>
+  <div class="tab" onclick="show('concepts', this)">10 Concepts</div>
+  <div class="tab" onclick="show('interview', this)">Interview Q&amp;A</div>
+  <div class="tab" onclick="show('compare', this)">Old vs New</div>
+</div>
+
+<!-- ══════════════ PIPELINE ══════════════ -->
+<div id="panel-pipeline" class="panel active">
+  <p style="font-size:0.87rem;color:var(--muted);margin-bottom:18px">
+    The pipeline runs in two phases. The <b>upload phase</b> runs once when you drop a PDF.
+    The <b>question phase</b> runs every time you ask a question.
+  </p>
+  <div class="pipeline-wrap">
+  <svg viewBox="0 0 860 440" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+        <path d="M0,0 L0,7 L9,3.5 z" fill="#94A3B8"/>
+      </marker>
+      <marker id="arr-p" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+        <path d="M0,0 L0,7 L9,3.5 z" fill="#A78BFA"/>
+      </marker>
+    </defs>
+
+    <!-- UPLOAD PHASE label -->
+    <rect x="10" y="10" width="840" height="175" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+    <text x="26" y="32" class="phase-label">UPLOAD PHASE — runs once when you upload a PDF</text>
+
+    <!-- PDF -->
+    <rect x="26" y="44" width="110" height="68" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="81" y="70" text-anchor="middle" font-size="22">📄</text>
+    <text x="81" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#5B21B6">PDF File</text>
+    <text x="81" y="101" text-anchor="middle" font-size="9" fill="#6B7280">your document</text>
+
+    <line x1="137" y1="78" x2="162" y2="78" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- DocLoader -->
+    <rect x="164" y="44" width="128" height="68" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+    <text x="228" y="62" text-anchor="middle" font-size="9" fill="#1D4ED8" font-weight="700">① Document Loader</text>
+    <text x="228" y="76" text-anchor="middle" font-size="9" fill="#475569">PyMuPDFLoader</text>
+    <text x="228" y="89" text-anchor="middle" font-size="9" fill="#475569">→ list[Document]</text>
+    <text x="228" y="103" text-anchor="middle" font-size="8" fill="#94A3B8">1 Document per page</text>
+
+    <line x1="293" y1="78" x2="318" y2="78" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- TextSplitter -->
+    <rect x="320" y="44" width="128" height="68" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+    <text x="384" y="62" text-anchor="middle" font-size="9" fill="#047857" font-weight="700">② Text Splitter</text>
+    <text x="384" y="76" text-anchor="middle" font-size="9" fill="#475569">RecursiveCharacter</text>
+    <text x="384" y="89" text-anchor="middle" font-size="9" fill="#475569">TextSplitter</text>
+    <text x="384" y="103" text-anchor="middle" font-size="8" fill="#94A3B8">500 chars · 50 overlap</text>
+
+    <line x1="449" y1="78" x2="474" y2="78" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Embeddings -->
+    <rect x="476" y="44" width="128" height="68" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+    <text x="540" y="62" text-anchor="middle" font-size="9" fill="#92400E" font-weight="700">③ Embeddings</text>
+    <text x="540" y="76" text-anchor="middle" font-size="9" fill="#475569">HuggingFace</text>
+    <text x="540" y="89" text-anchor="middle" font-size="9" fill="#475569">all-MiniLM-L6-v2</text>
+    <text x="540" y="103" text-anchor="middle" font-size="8" fill="#94A3B8">text → 384-dim vector</text>
+
+    <line x1="605" y1="78" x2="630" y2="78" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Chroma -->
+    <rect x="632" y="44" width="128" height="68" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+    <text x="696" y="62" text-anchor="middle" font-size="9" fill="#991B1B" font-weight="700">④ Vector Store</text>
+    <text x="696" y="76" text-anchor="middle" font-size="9" fill="#475569">Chroma</text>
+    <text x="696" y="89" text-anchor="middle" font-size="9" fill="#475569">stores vectors</text>
+    <text x="696" y="103" text-anchor="middle" font-size="8" fill="#94A3B8">+ text + metadata</text>
+
+    <!-- Down arrow from Chroma -->
+    <line x1="696" y1="113" x2="696" y2="140" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Retriever -->
+    <rect x="632" y="142" width="128" height="34" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+    <text x="696" y="156" text-anchor="middle" font-size="9" fill="#15803D" font-weight="700">⑤ Retriever</text>
+    <text x="696" y="169" text-anchor="middle" font-size="8" fill="#475569">as_retriever(k=5) · cosine similarity</text>
+
+    <!-- QUESTION PHASE label -->
+    <rect x="10" y="200" width="840" height="230" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+    <text x="26" y="222" class="phase-label">QUESTION PHASE — runs every time you send a question</text>
+
+    <!-- User Q -->
+    <rect x="26" y="232" width="110" height="60" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+    <text x="81" y="256" text-anchor="middle" font-size="20">💬</text>
+    <text x="81" y="274" text-anchor="middle" font-size="10" font-weight="700" fill="#5B21B6">Your Question</text>
+    <text x="81" y="286" text-anchor="middle" font-size="8" fill="#6B7280">e.g. "What is this about?"</text>
+
+    <line x1="137" y1="262" x2="162" y2="262" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Memory -->
+    <rect x="164" y="232" width="128" height="60" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5"/>
+    <text x="228" y="252" text-anchor="middle" font-size="9" fill="#0369A1" font-weight="700">⑨ Memory</text>
+    <text x="228" y="266" text-anchor="middle" font-size="9" fill="#475569">ConversationBuffer</text>
+    <text x="228" y="278" text-anchor="middle" font-size="9" fill="#475569">Memory</text>
+    <text x="228" y="290" text-anchor="middle" font-size="8" fill="#94A3B8">full chat history</text>
+
+    <!-- Arrow mem → chain -->
+    <line x1="293" y1="262" x2="320" y2="262" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- ConvRetrChain big box -->
+    <rect x="322" y="218" width="322" height="150" rx="12" fill="#FAFAF9" stroke="#7C3AED" stroke-width="2" stroke-dasharray="7,4"/>
+    <text x="483" y="238" text-anchor="middle" font-size="10" font-weight="700" fill="#7C3AED">⑩ ConversationalRetrievalChain</text>
+
+    <!-- Step 1 -->
+    <rect x="334" y="246" width="90" height="54" rx="8" fill="#EDE9FE" stroke="#A78BFA" stroke-width="1"/>
+    <text x="379" y="264" text-anchor="middle" font-size="8" font-weight="700" fill="#5B21B6">Step 1 — Condense</text>
+    <text x="379" y="277" text-anchor="middle" font-size="8" fill="#475569">LLM rephrases Q</text>
+    <text x="379" y="289" text-anchor="middle" font-size="8" fill="#475569">+ chat history</text>
+    <text x="379" y="301" text-anchor="middle" font-size="7" fill="#94A3B8">→ standalone question</text>
+
+    <line x1="425" y1="273" x2="444" y2="273" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr)"/>
+
+    <!-- Step 2 -->
+    <rect x="446" y="246" width="90" height="54" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+    <text x="491" y="264" text-anchor="middle" font-size="8" font-weight="700" fill="#15803D">Step 2 — Retrieve</text>
+    <text x="491" y="277" text-anchor="middle" font-size="8" fill="#475569">Retriever finds</text>
+    <text x="491" y="289" text-anchor="middle" font-size="8" fill="#475569">top 5 chunks</text>
+    <text x="491" y="301" text-anchor="middle" font-size="7" fill="#94A3B8">from Chroma</text>
+
+    <line x1="537" y1="273" x2="556" y2="273" stroke="#94A3B8" stroke-width="1.2" marker-end="url(#arr)"/>
+
+    <!-- Step 3 -->
+    <rect x="558" y="246" width="78" height="54" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+    <text x="597" y="264" text-anchor="middle" font-size="8" font-weight="700" fill="#92400E">Step 3 — Answer</text>
+    <text x="597" y="277" text-anchor="middle" font-size="8" fill="#475569">chunks + history</text>
+    <text x="597" y="289" text-anchor="middle" font-size="8" fill="#475569">→ LLM → text</text>
+    <text x="597" y="301" text-anchor="middle" font-size="7" fill="#94A3B8">⑧ LCEL pipes this</text>
+
+    <!-- Retriever → Step 2 arrow -->
+    <path d="M696 177 L696 210 L491 210 L491 245" stroke="#94A3B8" stroke-width="1.5" fill="none" marker-end="url(#arr)" stroke-dasharray="5,3"/>
+    <text x="600" y="206" text-anchor="middle" font-size="8" fill="#64748B" font-style="italic">retriever called here</text>
+
+    <!-- LLM Groq -->
+    <rect x="670" y="232" width="128" height="60" rx="10" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.5"/>
+    <text x="734" y="252" text-anchor="middle" font-size="9" fill="#92400E" font-weight="700">⑥ LLM — ChatGroq</text>
+    <text x="734" y="266" text-anchor="middle" font-size="9" fill="#475569">llama-3.1-8b-instant</text>
+    <text x="734" y="278" text-anchor="middle" font-size="9" fill="#475569">temperature=0</text>
+    <text x="734" y="290" text-anchor="middle" font-size="8" fill="#94A3B8">called twice per question</text>
+
+    <line x1="645" y1="262" x2="668" y2="262" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Answer -->
+    <rect x="670" y="336" width="128" height="52" rx="10" fill="#F0FDF4" stroke="#059669" stroke-width="1.5"/>
+    <text x="734" y="358" text-anchor="middle" font-size="20">✅</text>
+    <text x="734" y="377" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">Final Answer</text>
+
+    <line x1="734" y1="293" x2="734" y2="334" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Memory write-back arrow -->
+    <path d="M670 362 L570 362 L570 420 L228 420 L228 293" stroke="#A78BFA" stroke-width="1.3" fill="none" marker-end="url(#arr-p)" stroke-dasharray="5,3"/>
+    <text x="400" y="416" text-anchor="middle" font-size="8" fill="#7C3AED" font-style="italic">chain writes Q+A back to memory after each answer</text>
+  </svg>
+  </div>
+</div>
+
+<!-- ══════════════ CONCEPTS ══════════════ -->
+<div id="panel-concepts" class="panel">
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#DBEAFE;color:#1D4ED8">①</div>
+        <div><div class="card-title">Document Loader</div><div class="card-sub">PyMuPDFLoader</div></div>
+      </div>
+      <div class="card-body">
+        Reads the PDF and returns a <b>list of Document objects</b> — one per page. Each Document has:
+        <br>• <code>.page_content</code> — the text of that page
+        <br>• <code>.metadata</code> — auto-filled dict: source path, page number, total pages
+        <br><br><b>Why it matters:</b> Everything downstream (splitters, vectorstores, chains) speaks the Document format. You swap the loader to handle Word docs, web pages, CSVs — rest of the code stays the same.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#ECFDF5;color:#047857">②</div>
+        <div><div class="card-title">Text Splitter</div><div class="card-sub">RecursiveCharacterTextSplitter</div></div>
+      </div>
+      <div class="card-body">
+        Breaks long pages into smaller chunks (500 chars). It tries separators in order:
+        <br>1. <code>\n\n</code> — paragraph breaks first
+        <br>2. <code>\n</code> — line breaks
+        <br>3. <code> </code> — spaces (words)
+        <br>4. <code>""</code> — characters (last resort)
+        <br><br><b>Overlap (50 chars):</b> Copies the tail of chunk N to the start of chunk N+1. Prevents losing an answer that sits right at a chunk boundary.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#FFFBEB;color:#92400E">③</div>
+        <div><div class="card-title">Embeddings</div><div class="card-sub">HuggingFaceEmbeddings</div></div>
+      </div>
+      <div class="card-body">
+        Converts text into a <b>list of 384 numbers</b> that represents the meaning of that text. Similar text → similar numbers → close in vector space.
+        <br><br>Runs <b>locally</b> — no API key, no cost. LangChain calls <code>.embed_documents()</code> internally when building the vectorstore, and <code>.embed_query()</code> when you ask a question.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#FEF2F2;color:#991B1B">④</div>
+        <div><div class="card-title">Vector Store</div><div class="card-sub">Chroma.from_documents()</div></div>
+      </div>
+      <div class="card-body">
+        Stores all chunk vectors so they can be searched by meaning. <code>from_documents()</code> does three things in one call:
+        <br>1. Embeds every chunk
+        <br>2. Stores the float vectors
+        <br>3. Stores the original text + metadata alongside
+        <br><br>Unlike SQL search (keywords), Chroma finds chunks by <b>semantic similarity</b> — it finds the closest vectors using cosine distance.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#F0FDF4;color:#15803D">⑤</div>
+        <div><div class="card-title">Retriever</div><div class="card-sub">vectorstore.as_retriever(k=5)</div></div>
+      </div>
+      <div class="card-body">
+        A Retriever is LangChain's standard interface: <b>string query in → list of Documents out</b>. It wraps the vectorstore's similarity search. You hand it to the chain — the chain calls it automatically. You never call it directly.
+        <br><br><code>k=5</code> means "return the 5 most similar chunks". You can also use <b>MMR</b> (Max Marginal Relevance) for more diverse results.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#FEF9C3;color:#92400E">⑥</div>
+        <div><div class="card-title">LLM — ChatGroq</div><div class="card-sub">ChatGroq(model="llama-3.1-8b-instant")</div></div>
+      </div>
+      <div class="card-body">
+        ChatGroq implements LangChain's <code>BaseChatModel</code> — the same interface as ChatOpenAI, ChatAnthropic, ChatGoogleGenerativeAI. This means you can <b>swap the LLM in one line</b> without touching any chain code.
+        <br><br><code>temperature=0</code> → deterministic answers, good for factual Q&amp;A. Higher temperature = more creative but less reliable.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#F3E8FF;color:#7C3AED">⑦</div>
+        <div><div class="card-title">Prompt Template</div><div class="card-sub">ChatPromptTemplate</div></div>
+      </div>
+      <div class="card-body">
+        A reusable prompt with <b>named placeholders</b> like <code>{context}</code> and <code>{question}</code>. At runtime, the chain fills them in with actual data.
+        <br><br>Separates prompt design from code. You can tune the prompt without touching the pipeline. The chain uses a built-in prompt unless you provide a custom one.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#EDE9FE;color:#5B21B6">⑧</div>
+        <div><div class="card-title">LCEL — Pipe Operator</div><div class="card-sub">retriever | prompt | llm | parser</div></div>
+      </div>
+      <div class="card-body">
+        LangChain Expression Language. Every component is a <b>Runnable</b> with <code>.invoke()</code>, <code>.stream()</code>, <code>.batch()</code>. The <code>|</code> operator wires them together:
+        <br><br><code>chain = prompt | llm | StrOutputParser()</code>
+        <br><code>answer = chain.invoke({"question": "..."})</code>
+        <br><br>You also get <b>streaming for free</b> — <code>chain.stream()</code> works on any LCEL chain if the LLM supports it.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#F0F9FF;color:#0369A1">⑨</div>
+        <div><div class="card-title">Memory</div><div class="card-sub">ConversationBufferMemory</div></div>
+      </div>
+      <div class="card-body">
+        Saves every Human/AI message pair automatically. At the start of each <code>.invoke()</code>, the chain <b>reads</b> memory to include history. At the end, it <b>writes</b> the new Q+A to memory.
+        <br><br>This makes follow-up questions work: "What did you mean by that?" — the LLM sees the prior exchange and can resolve "that".
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge" style="background:#EDE9FE;color:#7C3AED">⑩</div>
+        <div><div class="card-title">ConversationalRetrievalChain</div><div class="card-sub">from_llm(llm, retriever, memory)</div></div>
+      </div>
+      <div class="card-body">
+        The orchestrator. Does <b>3 steps per question</b>:
+        <br>1. <b>Condense</b> — LLM rephrases question + history → standalone question
+        <br>2. <b>Retrieve</b> — retriever finds relevant chunks for the rephrased Q
+        <br>3. <b>Answer</b> — LLM answers using chunks + history
+        <br><br>Memory is read and written automatically. <code>return_source_documents=True</code> tells you which chunks were used.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ INTERVIEW ══════════════ -->
+<div id="panel-interview" class="panel">
+
+  <div class="section-head">RAG — Core Concepts</div>
+  <div class="q-list">
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What is RAG and why do we need it?
+        <span><span class="tag tag-easy">Easy</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        <b>RAG = Retrieval-Augmented Generation.</b> Instead of asking the LLM to answer from its training data (which may be outdated or not contain your private document), we first <b>retrieve</b> the most relevant chunks from a local vectorstore, then <b>feed those chunks</b> to the LLM as context in the prompt.<br><br>
+        <b>Why needed:</b> LLMs hallucinate — they make up confident-sounding answers when they don't know something. RAG grounds the answer in your actual document, dramatically reducing hallucinations. It also works on <i>private</i> data the LLM was never trained on.
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What is an embedding? Why use vectors?
+        <span><span class="tag tag-easy">Easy</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        An <b>embedding</b> is a list of numbers (a vector) that represents the <i>meaning</i> of text. Similar meanings → similar vectors (close in space). "dog" and "puppy" have vectors much closer to each other than "dog" and "invoice".<br><br>
+        Computers can't directly compare meaning, but they can compute <b>cosine similarity</b> between two vectors very fast. This lets us search millions of chunks for the most semantically relevant ones in milliseconds.
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What is chunk size and overlap? How do you choose them?
+        <span><span class="tag tag-med">Medium</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        <b>Chunk size</b> = how many characters per chunk. <b>Overlap</b> = how many characters from the end of chunk N are copied to the start of chunk N+1.<br><br>
+        <b>Choosing chunk size:</b><br>
+        — Too small (100 chars): chunks lose context, sentences have no standalone meaning<br>
+        — Too large (2000 chars): fewer retrieved chunks, the specific answer gets buried<br>
+        — Sweet spot: <b>300–800 chars</b> for most documents<br><br>
+        <b>Choosing overlap:</b> ~10% of chunk size. Prevents missing answers that start near a chunk boundary.
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        RAG vs Fine-tuning — when do you use each?
+        <span><span class="tag tag-med">Medium</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        <b>Use RAG when:</b> your knowledge changes frequently, your data is private, you need to cite sources, you have a limited compute budget, or you need the answer traceable to a document.<br><br>
+        <b>Use Fine-tuning when:</b> you need the model to write in a very specific style, learn a new task type (not just new facts), or your knowledge is large and static.<br><br>
+        <b>Hybrid approach:</b> Fine-tune the model's behaviour (tone, format), then RAG in domain knowledge at query time.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">LangChain Specific</div>
+  <div class="q-list">
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What is LCEL and what problem does it solve?
+        <span><span class="tag tag-med">Medium</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        LCEL = <b>LangChain Expression Language</b>. It lets you compose pipeline steps with the <code>|</code> pipe operator. Every component (prompts, LLMs, retrievers, parsers) is a <b>Runnable</b> — it has <code>.invoke()</code>, <code>.stream()</code>, <code>.batch()</code>.<br><br>
+        <b>Problem solved:</b> Before LCEL, you had to subclass Chain, override many methods, write a lot of boilerplate. Now:<br>
+        <code>chain = prompt | llm | StrOutputParser()</code><br><br>
+        It also gives you <b>streaming for free</b> — any LCEL chain automatically supports <code>.stream()</code> if the LLM supports it.
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What does ConversationalRetrievalChain do in 3 steps?
+        <span><span class="tag tag-easy">Easy</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        <b>Step 1 — Condense:</b> If there's chat history, it calls the LLM to rephrase the current question as a standalone question. "What about the fees?" + history about refunds → "What fees are described in the refund section?"<br><br>
+        <b>Step 2 — Retrieve:</b> The rephrased question is embedded and used to search the vectorstore. Returns the k most relevant Document chunks.<br><br>
+        <b>Step 3 — Answer:</b> Retrieved chunks + full chat history + original question are sent to the LLM for the final answer.<br><br>
+        <b>Why rephrase first?</b> Without it, "What about that?" would search for chunks about "that" — meaningless. Rephrasing gives the retriever a specific, complete question.
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What memory types does LangChain support?
+        <span><span class="tag tag-med">Medium</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        <b>ConversationBufferMemory</b> — stores the full conversation. Simple, but grows forever.<br><br>
+        <b>ConversationBufferWindowMemory</b> — keeps only the last k exchanges. Prevents context overflow.<br><br>
+        <b>ConversationSummaryMemory</b> — uses the LLM to summarise old conversation. Great for long sessions.<br><br>
+        <b>ConversationSummaryBufferMemory</b> — keeps recent messages in full, summarises older ones. Best of both.<br><br>
+        <b>VectorStoreRetrieverMemory</b> — stores past messages in a vectorstore, retrieves only the most relevant past exchanges.
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What is a Runnable? How does RunnablePassthrough work?
+        <span><span class="tag tag-med">Medium</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        A <b>Runnable</b> is anything that implements <code>.invoke(input)</code>. LLMs, prompts, retrievers, parsers, and even plain Python functions (via <code>RunnableLambda</code>) are all Runnables. The <code>|</code> operator chains their <code>.invoke()</code> calls into a <code>RunnableSequence</code>.<br><br>
+        <b>RunnablePassthrough</b> passes its input through unchanged. Used when one branch of a parallel step needs the raw input:<br>
+        <code>{"context": retriever, "question": RunnablePassthrough()}</code><br>
+        Here the retriever transforms the question into documents, but <code>RunnablePassthrough()</code> passes the original question string as-is.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head">Architecture &amp; System Design</div>
+  <div class="q-list">
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        How would you scale this to handle 10,000 PDFs?
+        <span><span class="tag tag-hard">Hard</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        <b>1. Persistent vectorstore:</b> Switch Chroma from in-memory to disk-backed (<code>persist_directory=</code>), or use production databases like Pinecone, Weaviate, or Qdrant.<br><br>
+        <b>2. Pre-processing pipeline:</b> Process PDFs offline in background jobs (Celery + Redis), not at query time. Store embeddings once, reuse forever.<br><br>
+        <b>3. Namespaced collections:</b> Each PDF in its own collection with metadata filtering so retrieval only searches the relevant document.<br><br>
+        <b>4. Persistent sessions:</b> Replace the in-memory <code>sessions dict</code> with Redis or a database — sessions survive server restarts.<br><br>
+        <b>5. Async processing:</b> Upload endpoint returns a job ID immediately, client polls for completion.
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What causes hallucinations in RAG and how do you reduce them?
+        <span><span class="tag tag-hard">Hard</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        <b>Causes:</b><br>
+        — Retrieved chunks don't contain the answer (poor retrieval quality)<br>
+        — LLM "fills in" from training data when context is ambiguous<br>
+        — Conflicting information across chunks<br>
+        — Prompt doesn't firmly restrict the LLM to the context<br><br>
+        <b>Fixes:</b><br>
+        — <b>Strict system prompt:</b> "Answer ONLY from the document. If the answer is not there, say so clearly."<br>
+        — <b>temperature=0</b> for determinism<br>
+        — <b>MMR retrieval</b> to get more diverse chunks<br>
+        — <b>Re-ranking:</b> use a cross-encoder to re-score retrieved chunks before sending to LLM<br>
+        — <b>Cite sources:</b> force the LLM to quote the exact passage it used
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggle(this)">
+        What is MMR retrieval? When would you use it over similarity?
+        <span><span class="tag tag-hard">Hard</span><span class="chevron">▼</span></span>
+      </div>
+      <div class="q-body">
+        <b>MMR = Max Marginal Relevance.</b> Standard similarity search returns the k most similar chunks — but they often all say the same thing (near-duplicates from consecutive pages).<br><br>
+        MMR balances <b>relevance</b> (similar to the query) AND <b>diversity</b> (different from each other). It iteratively picks the next chunk that is relevant to the query AND maximally different from what's already selected.<br><br>
+        <b>Use MMR when:</b> your document has repetitive content, or when you need broad topic coverage rather than the single best-matching passage.<br><br>
+        <code>retriever = vectorstore.as_retriever(search_type="mmr", search_kwargs={"k": 5, "fetch_k": 20})</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ COMPARE ══════════════ -->
+<div id="panel-compare" class="panel">
+  <p style="font-size:0.87rem;color:var(--muted);margin-bottom:18px">
+    Side-by-side: what each step looked like in your original handwritten bot vs what LangChain replaced it with.
+  </p>
+  <div class="table-wrap">
+  <table>
+    <tr><th style="width:22%">Task</th><th style="width:39%">Your original bot (manual)</th><th>LangChain version</th></tr>
+    <tr><td><b>Read PDF</b></td><td><code>fitz.open()</code> + loop over pages</td><td><code>PyMuPDFLoader.load()</code></td></tr>
+    <tr><td><b>Chunk text</b></td><td>Custom <code>chunk_text()</code> while loop</td><td><code>RecursiveCharacterTextSplitter</code></td></tr>
+    <tr><td><b>Embed chunks</b></td><td><code>embedder.encode(chunks).tolist()</code></td><td>HuggingFaceEmbeddings (called by Chroma internally)</td></tr>
+    <tr><td><b>Store vectors</b></td><td><code>col.add(ids=..., embeddings=...)</code></td><td><code>Chroma.from_documents(docs, embeddings)</code></td></tr>
+    <tr><td><b>Search vectors</b></td><td><code>collection.query(query_embeddings=...)</code></td><td><code>retriever.invoke(question)</code></td></tr>
+    <tr class="highlight"><td><b>Chat history</b></td><td>❌ Not supported — each question is independent</td><td>ConversationBufferMemory — automatic read/write</td></tr>
+    <tr class="highlight"><td><b>Follow-up questions</b></td><td>❌ "What about that?" fails — no context</td><td>Question condensed with history before retrieval</td></tr>
+    <tr><td><b>Call LLM</b></td><td><code>Groq().chat.completions.create(...)</code> manually</td><td><code>ChatGroq().invoke()</code> via chain</td></tr>
+    <tr><td><b>Compose pipeline</b></td><td>Manual function calls in sequence</td><td>LCEL pipe: <code>prompt | llm | parser</code></td></tr>
+    <tr><td><b>Swap LLM</b></td><td>Rewrite the entire <code>ask()</code> function</td><td>Change one line: <code>ChatOpenAI()</code> or <code>ChatAnthropic()</code></td></tr>
+    <tr><td><b>Graph indexing</b></td><td>NetworkX keyword-graph + neighbor expansion</td><td>❌ Not in this version (was your custom logic)</td></tr>
+    <tr><td><b>Source tracking</b></td><td>Manual: which chunk IDs were used</td><td><code>return_source_documents=True</code> — LangChain does it</td></tr>
+  </table>
+  </div>
+</div>
+
+<script>
+  function show(id, tab) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    tab.classList.add('active');
+  }
+
+  function toggle(head) {
+    const body = head.nextElementSibling;
+    const chev = head.querySelector('.chevron');
+    const isOpen = body.classList.toggle('open');
+    chev.classList.toggle('open', isOpen);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Environment variables — never commit real keys
+.env
+
+# Uploaded PDF temp files
+backend/uploads/
+*.pdf
+
+# ChromaDB local data
+chroma_db/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code internal files
+.claude/
+
+# Log files
+backend_log.txt

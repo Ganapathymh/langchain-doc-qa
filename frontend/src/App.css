@@ -1,0 +1,298 @@
+/* ── Variables ──────────────────────────────────────────────────────────── */
+:root {
+  --blue    : #7C3AED;   /* purple — LangChain brand colour */
+  --blue-dk : #6D28D9;
+  --bg      : #F5F3FF;
+  --white   : #FFFFFF;
+  --border  : #E5E7EB;
+  --text    : #1F2937;
+  --muted   : #6B7280;
+  --red     : #EF4444;
+  --red-bg  : #FEF2F2;
+}
+
+/* ── App shell ──────────────────────────────────────────────────────────── */
+.app {
+  display        : flex;
+  flex-direction : column;
+  height         : 100vh;
+  background     : var(--bg);
+}
+
+/* ── Navbar ─────────────────────────────────────────────────────────────── */
+.navbar {
+  background    : var(--white);
+  border-bottom : 1px solid var(--border);
+  height        : 58px;
+  padding       : 0 24px;
+  display       : flex;
+  align-items   : center;
+  gap           : 16px;
+  box-shadow    : 0 1px 3px rgba(0,0,0,.07);
+  flex-shrink   : 0;
+}
+
+.logo {
+  font-size   : 1.15rem;
+  font-weight : 700;
+  color       : var(--blue);
+  white-space : nowrap;
+}
+
+.nav-info {
+  font-size    : 0.82rem;
+  color        : var(--muted);
+  flex         : 1;
+  overflow     : hidden;
+  text-overflow: ellipsis;
+  white-space  : nowrap;
+}
+
+.btn-new {
+  padding       : 6px 14px;
+  background    : var(--blue);
+  color         : var(--white);
+  border        : none;
+  border-radius : 6px;
+  cursor        : pointer;
+  font-size     : 0.82rem;
+  font-weight   : 600;
+  white-space   : nowrap;
+  flex-shrink   : 0;
+}
+.btn-new:hover { background: var(--blue-dk); }
+
+/* ── Main area ──────────────────────────────────────────────────────────── */
+.main {
+  flex            : 1;
+  overflow        : hidden;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   UPLOAD SCREEN
+═════════════════════════════════════════════════════════════════════════ */
+.upload-screen {
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  gap            : 14px;
+}
+
+.upload-title {
+  font-size   : 1.4rem;
+  font-weight : 700;
+  color       : var(--text);
+}
+
+.upload-subtitle {
+  font-size  : 0.9rem;
+  color      : var(--muted);
+  margin-top : -8px;
+}
+
+.drop-zone {
+  width          : 460px;
+  padding        : 64px 40px;
+  border         : 2px dashed var(--border);
+  border-radius  : 16px;
+  background     : var(--white);
+  text-align     : center;
+  cursor         : pointer;
+  transition     : border-color .2s, background .2s;
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  gap            : 10px;
+}
+
+.drop-zone:hover,
+.drop-zone.dragging {
+  border-color : var(--blue);
+  background   : #F5F3FF;
+}
+
+.upload-icon  { font-size: 3.2rem; }
+
+.upload-label {
+  font-size   : 1.05rem;
+  font-weight : 600;
+  color       : var(--text);
+}
+
+.upload-hint {
+  font-size : 0.85rem;
+  color     : var(--muted);
+}
+
+/* Spinner */
+.spinner {
+  width            : 44px;
+  height           : 44px;
+  border           : 3px solid var(--border);
+  border-top-color : var(--blue);
+  border-radius    : 50%;
+  animation        : spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.processing-text {
+  font-size   : 1rem;
+  font-weight : 600;
+  color       : var(--text);
+}
+
+.processing-sub {
+  font-size : 0.82rem;
+  color     : var(--muted);
+}
+
+.error-pill {
+  background    : var(--red-bg);
+  color         : var(--red);
+  padding       : 8px 18px;
+  border-radius : 8px;
+  font-size     : 0.875rem;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   CHAT BOX
+═════════════════════════════════════════════════════════════════════════ */
+.chatbox {
+  width          : 100%;
+  max-width      : 860px;
+  height         : 100%;
+  display        : flex;
+  flex-direction : column;
+  padding        : 20px 20px 0;
+}
+
+.messages {
+  flex           : 1;
+  overflow-y     : auto;
+  display        : flex;
+  flex-direction : column;
+  gap            : 14px;
+  padding-bottom : 16px;
+}
+
+.message {
+  display        : flex;
+  flex-direction : column;
+  max-width      : 78%;
+}
+
+.message.user {
+  align-self  : flex-end;
+  align-items : flex-end;
+}
+
+.message.bot {
+  align-self  : flex-start;
+  align-items : flex-start;
+}
+
+/* Chat bubbles */
+.bubble {
+  padding               : 12px 16px;
+  border-radius         : 16px;
+  font-size             : 0.93rem;
+  line-height           : 1.65;
+  white-space           : pre-wrap;
+  word-break            : break-word;
+}
+
+.message.user .bubble {
+  background                 : var(--blue);
+  color                      : var(--white);
+  border-bottom-right-radius : 4px;
+}
+
+.message.bot .bubble {
+  background                : var(--white);
+  color                     : var(--text);
+  box-shadow                : 0 1px 3px rgba(0,0,0,.1);
+  border-bottom-left-radius : 4px;
+}
+
+.message.bot.error .bubble {
+  background : var(--red-bg);
+  color      : var(--red);
+}
+
+/* Metadata line below bot answers */
+.meta {
+  font-size  : 0.72rem;
+  color      : #9CA3AF;
+  margin-top : 4px;
+  padding    : 0 4px;
+}
+
+/* Thinking animation */
+.thinking {
+  display     : flex;
+  gap         : 5px;
+  align-items : center;
+  padding     : 14px 18px;
+}
+
+.thinking span {
+  display       : block;
+  width         : 8px;
+  height        : 8px;
+  border-radius : 50%;
+  background    : #9CA3AF;
+  animation     : bounce 1.2s infinite;
+}
+.thinking span:nth-child(2) { animation-delay: .2s; }
+.thinking span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-8px); }
+}
+
+/* Input bar */
+.input-bar {
+  padding    : 14px 0 16px;
+  display    : flex;
+  gap        : 10px;
+  border-top : 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.chat-input {
+  flex          : 1;
+  padding       : 11px 16px;
+  border        : 1px solid var(--border);
+  border-radius : 10px;
+  font-size     : 0.93rem;
+  outline       : none;
+  background    : var(--white);
+  color         : var(--text);
+  transition    : border-color .15s, box-shadow .15s;
+}
+.chat-input:focus {
+  border-color : var(--blue);
+  box-shadow   : 0 0 0 3px #EDE9FE;
+}
+
+.send-btn {
+  padding       : 11px 24px;
+  background    : var(--blue);
+  color         : var(--white);
+  border        : none;
+  border-radius : 10px;
+  font-size     : 0.93rem;
+  font-weight   : 600;
+  cursor        : pointer;
+  transition    : background .15s;
+  white-space   : nowrap;
+}
+.send-btn:hover:not(:disabled) { background: var(--blue-dk); }
+.send-btn:disabled {
+  background : #9CA3AF;
+  cursor     : not-allowed;
+}
